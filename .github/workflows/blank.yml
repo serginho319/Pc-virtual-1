@@ -1,0 +1,29 @@
+name: Ambiente de Teste Grafico
+
+on:
+  workflow_dispatch:
+
+jobs:
+  iniciar-ambiente:
+    runs-on: ubuntu-latest # Máquina padrão gratuita (4 vCPUs, 16 GB RAM)
+    steps:
+      - name: Instalar ambiente gráfico leve (XFCE) e VNC
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-goodies tightvncserver novnc websockify
+
+      - name: Configurar senha do VNC
+        run: |
+          mkdir -p ~/.vnc
+          echo "123456" | vncpasswd -f > ~/.vnc/passwd
+          chmod 600 ~/.vnc/passwd
+
+      - name: Iniciar servidor VNC e noVNC
+        run: |
+          vncserver :1 -geometry 1280x720 -depth 24
+          websockify -D --web=/usr/share/novnc/ 6080 localhost:5901
+
+      - name: Manter sessão ativa para testes (máximo 6 horas por limite do GitHub)
+        run: |
+          echo "Ambiente iniciado. Para acessar externamente, seria necessário configurar um túnel seguro (como Tailscale ou Cloudflared) apontando para a porta 6080."
+          sleep 3600
